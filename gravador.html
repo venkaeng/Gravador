@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gravador de Ideias</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f0f0f;
+    color: #f0f0f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #aaa;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  .btn-gravar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 3px solid #333;
+    background: #1a1a1a;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-gravar:active { transform: scale(0.95); }
+
+  .btn-gravar.gravando {
+    border-color: #e53e3e;
+    background: #1a0a0a;
+    animation: pulso 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pulso {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(229,62,62,0.3); }
+    50% { box-shadow: 0 0 0 16px rgba(229,62,62,0); }
+  }
+
+  .icone { font-size: 36px; }
+
+  .status {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #555;
+    min-height: 20px;
+    text-align: center;
+  }
+
+  .status.ativo { color: #e53e3e; }
+
+  .contador {
+    font-size: 28px;
+    font-weight: 300;
+    color: #333;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+    min-height: 40px;
+  }
+
+  .contador.ativo { color: #e53e3e; }
+
+  .badge-salvo {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #2d5a2d;
+    background: #1a3a1a;
+    border: 1px solid #2d5a2d;
+    border-radius: 20px;
+    padding: 3px 10px;
+    display: none;
+  }
+
+  .secao {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 40px;
+  }
+
+  .secao-titulo {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #444;
+    margin-bottom: 12px;
+  }
+
+  .lista-transcricoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item-transcricao {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .item-numero {
+    font-size: 11px;
+    font-weight: 600;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .item-acoes {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-baixar-item {
+    background: none;
+    border: none;
+    color: #2d5a2d;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+
+  .btn-baixar-item:hover { color: #6fcf6f; }
+
+  .btn-remover {
+    background: none;
+    border: none;
+    color: #333;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+
+  .btn-remover:hover { color: #e53e3e; }
+
+  .item-texto {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.6;
+  }
+
+  .vazio {
+    font-size: 14px;
+    color: #333;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .acoes {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-acao {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #2a2a2a;
+    background: #1a1a1a;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-acao:active { opacity: 0.7; }
+
+  .btn-acao.destaque {
+    background: #1a3a1a;
+    border-color: #2d5a2d;
+    color: #6fcf6f;
+  }
+
+  .btn-acao:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .aviso {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #333;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .aviso span {
+    color: #2d5a2d;
+  }
+
+  .erro {
+    color: #e53e3e;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Gravador de Ideias</h1>
+<p class="subtitle">Fala. Acumula. Baixa tudo de uma vez.</p>
+
+<button class="btn-gravar" id="btnGravar" onclick="alternarGravacao()">
+  <span class="icone" id="icone">🎙️</span>
+  <span id="labelBtn">Gravar</span>
+</button>
+
+<p class="status" id="status">Toque para começar</p>
+<p class="contador" id="contador"></p>
+<p class="badge-salvo" id="badgeSalvo">✓ Salvo automaticamente</p>
+
+<div id="erroMsg" class="erro" style="display:none"></div>
+
+<div class="secao">
+  <p class="secao-titulo">Gravações — <span id="qtd">0</span></p>
+  <div class="lista-transcricoes" id="lista">
+    <p class="vazio">Nenhuma gravação ainda</p>
+  </div>
+</div>
+
+<div class="acoes">
+  <button class="btn-acao destaque" id="btnBaixar" onclick="baixarTudo()" disabled>
+    ⬇️ Baixar tudo como .txt
+  </button>
+  <button class="btn-acao" id="btnLimpar" onclick="limparTudo()" disabled>
+    🗑️ Apagar tudo
+  </button>
+</div>
+
+<p class="aviso">
+  <span>✓ Gravações salvas automaticamente.</span><br>
+  Fecha e abre o navegador à vontade — tudo continua aqui.<br>
+  Cada gravação também pode ser baixada separadamente.
+</p>
+
+<script>
+  const CHAVE = 'gravador_ideias_v1';
+
+  let gravando = false;
+  let reconhecimento = null;
+  let transcricoes = [];
+  let transcricaoAtual = '';
+  let intervalo = null;
+  let segundos = 0;
+
+  // Carrega gravações salvas ao abrir a página
+  function carregarDoStorage() {
+    try {
+      const salvo = localStorage.getItem(CHAVE);
+      if (salvo) {
+        transcricoes = JSON.parse(salvo);
+        renderizarLista();
+        atualizarBotoes();
+      }
+    } catch(e) {
+      // Se falhar, começa do zero
+      transcricoes = [];
+    }
+  }
+
+  function salvarNoStorage() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(transcricoes));
+      const badge = document.getElementById('badgeSalvo');
+      badge.style.display = 'block';
+      setTimeout(() => { badge.style.display = 'none'; }, 2000);
+    } catch(e) {
+      // Storage cheio ou indisponível — ignora silenciosamente
+    }
+  }
+
+  function iniciarReconhecimento() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      mostrarErro('Seu navegador não suporta gravação de voz. Use Chrome ou Safari.');
+      return false;
+    }
+
+    reconhecimento = new SR();
+    reconhecimento.lang = 'pt-BR';
+    reconhecimento.continuous = true;
+    reconhecimento.interimResults = true;
+
+    reconhecimento.onresult = (e) => {
+      let texto = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        texto += e.results[i][0].transcript;
+      }
+      transcricaoAtual = texto;
+    };
+
+    reconhecimento.onerror = (e) => {
+      if (e.error !== 'aborted') {
+        mostrarErro('Erro na gravação: ' + e.error);
+        pararGravacao();
+      }
+    };
+
+    reconhecimento.start();
+    return true;
+  }
+
+  function alternarGravacao() {
+    if (gravando) {
+      pararGravacao();
+    } else {
+      iniciarGravacao();
+    }
+  }
+
+  function iniciarGravacao() {
+    transcricaoAtual = '';
+    const ok = iniciarReconhecimento();
+    if (!ok) return;
+
+    gravando = true;
+    segundos = 0;
+
+    document.getElementById('btnGravar').classList.add('gravando');
+    document.getElementById('icone').textContent = '⏹️';
+    document.getElementById('labelBtn').textContent = 'Parar';
+    document.getElementById('status').textContent = 'Gravando...';
+    document.getElementById('status').classList.add('ativo');
+    document.getElementById('contador').classList.add('ativo');
+    document.getElementById('erroMsg').style.display = 'none';
+
+    intervalo = setInterval(() => {
+      segundos++;
+      const m = String(Math.floor(segundos / 60)).padStart(2, '0');
+      const s = String(segundos % 60).padStart(2, '0');
+      document.getElementById('contador').textContent = m + ':' + s;
+    }, 1000);
+  }
+
+  function pararGravacao() {
+    gravando = false;
+
+    if (reconhecimento) {
+      reconhecimento.stop();
+      reconhecimento = null;
+    }
+
+    clearInterval(intervalo);
+
+    document.getElementById('btnGravar').classList.remove('gravando');
+    document.getElementById('icone').textContent = '🎙️';
+    document.getElementById('labelBtn').textContent = 'Gravar';
+    document.getElementById('status').textContent = 'Toque para começar';
+    document.getElementById('status').classList.remove('ativo');
+    document.getElementById('contador').classList.remove('ativo');
+    document.getElementById('contador').textContent = '';
+
+    if (transcricaoAtual.trim()) {
+      transcricoes.push(transcricaoAtual.trim());
+      salvarNoStorage();
+      renderizarLista();
+      atualizarBotoes();
+      baixarUltima(); // baixa automaticamente a gravação recém-concluída
+    }
+
+    transcricaoAtual = '';
+    segundos = 0;
+  }
+
+  function baixarUltima() {
+    if (transcricoes.length === 0) return;
+    const index = transcricoes.length - 1;
+    baixarItem(index);
+  }
+
+  function baixarItem(index) {
+    const texto = transcricoes[index];
+    const agora = new Date();
+    const conteudo = `GRAVAÇÃO ${index + 1}\n` +
+      `Data: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR')}\n` +
+      '='.repeat(40) + '\n\n' + texto;
+
+    const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gravacao-${index + 1}-${agora.toISOString().slice(0,10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function removerTranscricao(index) {
+    transcricoes.splice(index, 1);
+    salvarNoStorage();
+    renderizarLista();
+    atualizarBotoes();
+  }
+
+  function renderizarLista() {
+    const lista = document.getElementById('lista');
+    document.getElementById('qtd').textContent = transcricoes.length;
+
+    if (transcricoes.length === 0) {
+      lista.innerHTML = '<p class="vazio">Nenhuma gravação ainda</p>';
+      return;
+    }
+
+    lista.innerHTML = transcricoes.map((t, i) => `
+      <div class="item-transcricao">
+        <div class="item-header">
+          <span class="item-numero">Gravação ${i + 1}</span>
+          <div class="item-acoes">
+            <button class="btn-baixar-item" onclick="baixarItem(${i})" title="Baixar esta gravação">⬇️</button>
+            <button class="btn-remover" onclick="removerTranscricao(${i})" title="Remover">×</button>
+          </div>
+        </div>
+        <p class="item-texto">${t}</p>
+      </div>
+    `).join('');
+  }
+
+  function atualizarBotoes() {
+    const tem = transcricoes.length > 0;
+    document.getElementById('btnBaixar').disabled = !tem;
+    document.getElementById('btnLimpar').disabled = !tem;
+  }
+
+  function baixarTudo() {
+    if (transcricoes.length === 0) return;
+
+    const agora = new Date();
+    let conteudo = `GRAVAÇÕES DE VOZ\n`;
+    conteudo += `Data: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR')}\n`;
+    conteudo += `Total: ${transcricoes.length} gravação(ões)\n`;
+    conteudo += '='.repeat(50) + '\n\n';
+
+    transcricoes.forEach((t, i) => {
+      conteudo += `GRAVAÇÃO ${i + 1}\n`;
+      conteudo += '-'.repeat(30) + '\n';
+      conteudo += t + '\n\n';
+    });
+
+    const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gravacoes-${agora.toISOString().slice(0,10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function limparTudo() {
+    if (!confirm('Apagar todas as gravações? Isso não pode ser desfeito.')) return;
+    transcricoes = [];
+    localStorage.removeItem(CHAVE);
+    renderizarLista();
+    atualizarBotoes();
+  }
+
+  function mostrarErro(msg) {
+    const el = document.getElementById('erroMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // Inicia carregando o que estava salvo
+  carregarDoStorage();
+</script>
+</body>
+</html>
